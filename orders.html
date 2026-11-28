@@ -2200,11 +2200,24 @@ const detailImages = await loadVariantImages(
             );
 
 
-        renderOrderDetails(
-          order,
-          customer,
-          detailedItems
-        );
+       console.table(
+  detailedItems.map(item => ({
+    product_id: item.product_id,
+    product_name: item.product?.name,
+    variant_id: item.variant_id,
+    color_name: item.variant?.color_name,
+    size: item.size,
+    quantity: item.quantity,
+    unit_price: item.unit_price,
+    total_price: item.total_price
+  }))
+);
+
+renderOrderDetails(
+  order,
+  customer,
+  detailedItems
+);
 
 
       } catch (error) {
