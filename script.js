@@ -440,10 +440,11 @@ async function loadStoreProducts() {
         active,
         categories(name),
         product_variants(
-          id,
-          color_name,
-          active,
-          product_images(
+  id,
+  color_name,
+  active,
+  variant_sizes(size),
+  product_images(
             image_url,
             sort_order,
             is_primary
@@ -481,10 +482,11 @@ async function loadStoreProducts() {
             })
             .map((img) => img.image_url);
 
-          return {
-            name: variant.color_name || "Default",
-            images
-          };
+         return {
+  name: variant.color_name || "Default",
+  images,
+  sizes: (variant.variant_sizes || []).map(item => item.size)
+};
         })
         .filter((color) => color.images.length > 0);
 
@@ -928,16 +930,26 @@ function selectSize(size) {
 }
 
 function updateSizeButtons() {
+  const container = document.getElementById("sizeOptions");
 
-  document.querySelectorAll("#sizeOptions button")
-    .forEach(button => {
+  if (!container || !currentProduct) return;
 
-      button.classList.toggle(
-        "active",
-        button.dataset.size === selectedSize
-      );
+  const availableSizes = getCurrentColor().sizes || [];
 
-    });
+  if (!availableSizes.includes(selectedSize)) {
+    selectedSize = null;
+  }
+
+  container.innerHTML = availableSizes.map(size => `
+    <button
+      type="button"
+      data-size="${size}"
+      class="${selectedSize === size ? "active" : ""}"
+      onclick="selectSize('${size}')"
+    >
+      ${size}
+    </button>
+  `).join("");
 }
 
 
@@ -1014,7 +1026,8 @@ function toggleWishlist(productId) {
   wishlist.push({
     productId: product.id,
     color: color.name,
-    size: selectedSize
+    sizes: color.sizes || [],
+    size: selectedSize,
   });
 
   saveWishlist();
@@ -1604,7 +1617,7 @@ return;
   <span class="cart-size-label">Size:</span>
 
   <div class="cart-size-options">
-    ${["S", "M", "L", "XL", "XXL"].map(size => `
+    ${(item.sizes || []).map(size => `
       <button
         type="button"
         class="cart-size-option ${item.size === size ? "active" : ""}"
@@ -2541,6 +2554,22 @@ const { data: newOrder, error: orderError } =
 
 if (orderError) {
   throw orderError;
+}
+
+// Generate payment screenshot viewing URL
+if (order.payment_screenshot_url) {
+  const { data: screenshotData, error: screenshotError } =
+    await supabaseClient
+      .storage
+      .from("payment-screenshots")
+      .createSignedUrl(order.payment_screenshot_url, 3600);
+
+  if (screenshotError) {
+    console.error("Payment screenshot URL error:", screenshotError);
+  }
+
+  order.payment_screenshot_display_url =
+    screenshotData?.signedUrl || "";
 }
 
 if (!newOrder?.id) {

@@ -1057,7 +1057,19 @@
             <p id="orderNotes">
               No notes.
             </p>
+<div id="paymentScreenshotBox" style="margin-top:15px; display:none;">
+  <h3 style="font-size:14px; margin-bottom:10px;">
+    Payment Screenshot
+  </h3>
 
+  <img
+    id="paymentScreenshot"
+    src=""
+    alt="Payment Screenshot"
+    style="width:100%; max-width:350px; border:1px solid #eee; border-radius:8px; cursor:pointer;"
+    onclick="openProductImage(this.src)"
+  >
+</div>
           </div>
 
 
@@ -1932,7 +1944,21 @@ image_urls: [
         if (orderError) {
           throw orderError;
         }
+// Generate payment screenshot viewing URL
+if (order.payment_screenshot_url) {
+  const { data: screenshotData, error: screenshotError } =
+    await supabaseClient
+      .storage
+      .from("payment-screenshots")
+      .createSignedUrl(order.payment_screenshot_url, 3600);
 
+  if (screenshotError) {
+    console.error("Payment screenshot URL error:", screenshotError);
+  }
+
+  order.payment_screenshot_display_url =
+    screenshotData?.signedUrl || "";
+}
 
         /*
           Get customer.
@@ -2397,6 +2423,19 @@ const detailImages = await loadVariantImages(
         order.notes ||
         "No notes.";
 
+const screenshotBox = document.getElementById("paymentScreenshotBox");
+const screenshotImg = document.getElementById("paymentScreenshot");
+
+// Replace payment_screenshot_url with your actual database column name
+const screenshotUrl = order.payment_screenshot_display_url;
+
+if (screenshotUrl && screenshotBox && screenshotImg) {
+  screenshotImg.src = screenshotUrl;
+  screenshotBox.style.display = "block";
+} else if (screenshotBox && screenshotImg) {
+  screenshotImg.src = "";
+  screenshotBox.style.display = "none";
+}
 
       /*
         Totals.
