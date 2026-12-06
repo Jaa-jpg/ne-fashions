@@ -2075,15 +2075,22 @@ colorRow.querySelectorAll(".variant-sizes input").forEach(checkbox => {
 
       /* Show form */
 
-      document.getElementById("productFormTitle").textContent =
-        "Edit Product";
+document.getElementById("productFormTitle").textContent =
+  "Edit Product";
 
-      document
-        .getElementById("productForm")
-        .classList.add("show");
-        document.getElementById("productForm").scrollIntoView({
-  behavior: "smooth",
-  block: "start"
+document
+  .getElementById("productForm")
+  .classList.add("show");
+
+requestAnimationFrame(() => {
+  setTimeout(() => {
+    const form = document.getElementById("productForm");
+
+    window.scrollTo({
+      top: form.getBoundingClientRect().top + window.scrollY - 20,
+      behavior: "smooth"
+    });
+  }, 300);
 });
 
 
