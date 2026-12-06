@@ -2081,6 +2081,10 @@ colorRow.querySelectorAll(".variant-sizes input").forEach(checkbox => {
       document
         .getElementById("productForm")
         .classList.add("show");
+        document.getElementById("productForm").scrollIntoView({
+  behavior: "smooth",
+  block: "start"
+});
 
 
       /* Store editing product ID */
