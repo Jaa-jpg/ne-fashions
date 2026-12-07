@@ -15,350 +15,7 @@ const supabaseClient =
     SUPABASE_KEY
   );
 
-const products = [
-
-  /* ---------------- FROCKS ---------------- */
-
-  {
-    id: "frock-1",
-    name: "Elegant Blue Floral Printed Frock",
-    category: "Frocks",
-    price: 699,
-    description: "Elegant blue floral printed frock with a graceful feminine silhouette.",
-    material: "Georgette",
-    colors: [
-      {
-        name: "Blue",
-        images: [
-          "images/frock-1.0.jpg",
-          "images/frock-1.jpg",
-          "images/frock-1.1.jpg",
-          "images/frock-1.2.jpg",
-          "images/frock-1.3.jpg",
-          "images/frock-1.4.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "frock-2",
-    name: "Elegant Mustard Embroidered Frock",
-    category: "Frocks",
-    price: 699,
-    description: "Beautiful mustard embroidered frock designed for a soft and elegant look.",
-    material: "Mangalagiri",
-    colors: [
-      {
-        name: "Mustard",
-        images: [
-          "images/frock-2.0.jpg",
-          "images/frock-2.jpg",
-          "images/frock-2.1.jpg",
-          "images/frock-2.2.jpg",
-          "images/frock-2.3.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "frock-3",
-    name: "Elegant White Printed Frock",
-    category: "Frocks",
-    price: 699,
-    description: "Elegant white printed frock with a timeless everyday style.",
-    material: "Dhabu Cotton",
-    colors: [
-      {
-        name: "White",
-        images: [
-          "images/frock-3.0.jpg",
-          "images/frock-3.jpg",
-          "images/frock-3.1.jpg",
-          "images/frock-3.2.jpg",
-          "images/frock-3.3.jpg",
-          "images/frock-3.4.jpg"
-        ]
-      }
-    ]
-  },
-
-
-  /* ---------------- DAILY WEAR ---------------- */
-
-  {
-    id: "dailywear-1",
-    name: "Elegant Grey Blue Peacock Suit Set",
-    category: "Daily Wear",
-    price: 899,
-    description: "A graceful grey blue peacock printed suit set perfect for everyday elegance.",
-    material: "Rayon",
-    colors: [
-      {
-        name: "Grey Blue",
-        images: [
-          "images/dailywear-1.0.jpg",
-          "images/dailywear-1.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "dailywear-2",
-    name: "Elegant Yellow Floral Suit Set",
-    category: "Daily Wear",
-    price: 899,
-    description: "Bright and feminine yellow floral suit set for a fresh everyday look.",
-    material: "Rayon",
-    colors: [
-      {
-        name: "Yellow",
-        images: [
-          "images/dailywear-2.0.jpg",
-          "images/dailywear-2.jpg",
-          "images/dailywear-2.1.jpg",
-          "images/dailywear-2.2.jpg",
-          "images/dailywear-2.3.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "dailywear-3",
-    name: "Graceful Mustard Floral Suit Set",
-    category: "Daily Wear",
-    price: 899,
-    description: "Graceful mustard floral suit set with a comfortable everyday silhouette.",
-    material: "Rayon",
-    colors: [
-      {
-        name: "Mustard",
-        images: [
-          "images/dailywear-3.0.jpg",
-          "images/dailywear-3.jpg"
-        ]
-      }
-    ]
-  },
-
-
-  /* ---------------- KURTIS ---------------- */
-
-  {
-    id: "kurti-1",
-    name: "Elegant Navy Blue Printed Kurti",
-    category: "Kurtis",
-    price: 899,
-    description: "A sophisticated navy blue printed kurti designed for effortless styling.",
-    material: "Rayon Cotton",
-    colors: [
-      {
-        name: "Navy Blue",
-        images: [
-          "images/kurti-1.0.jpg",
-          "images/kurti-1.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "kurti-2",
-    name: "Elegant Navy Blue Embroidered Kurti",
-    category: "Kurtis",
-    price: 750,
-    description: "Elegant navy blue embroidered kurti with a refined traditional finish.",
-    material: "Rayon Cotton",
-    colors: [
-      {
-        name: "Navy Blue",
-        images: [
-          "images/kurti-2.0.jpg",
-          "images/kurti-2.jpg",
-          "images/kurti-2.1.jpg",
-          "images/kurti-2.2.jpg",
-          "images/kurti-2.3.jpg"
-        ]
-      }
-    ]
-  },
-
-
-  /* ---------------- 3 PIECE SET - COLOR VARIANT ---------------- */
-
-  {
-    id: "three-piece-1",
-    name: "Elegant Embroidered 3 Piece Suit Set",
-    category: "3 Piece Sets",
-    price: 899,
-    description: "Elegant embroidered three-piece suit set available in beautiful statement colours.",
-    material: "Roman Silk",
-    colors: [
-      {
-        name: "Orange",
-        images: [
-          "images/Orange1-3piece-1.0.jpg",
-          "images/Orange1-3piece-1.jpg",
-          "images/Orange1.1-3piece-1.jpg",
-          "images/Orange1.2-3piece-1.jpg",
-          "images/Orange1.3-3piece-1.jpg",
-          "images/Orange1.4-3piece-1.jpg"
-        ]
-      },
-      {
-        name: "Purple",
-        images: [
-          "images/Purple1-3piece-2.0.jpg",
-          "images/Purple1-3piece-2.jpg",
-          "images/Purple1.1-3piece-2.jpg",
-          "images/Purple1.2-3piece-2.jpg",
-          "images/Purple1.3-3piece-2.jpg",
-          "images/Purple1.4-3piece-2.jpg"
-        ]
-      }
-    ]
-  },
-
-
-  /* ---------------- SET - COLOR VARIANT ---------------- */
-
-  {
-    id: "floral-set-1",
-    name: "Elegant Floral Suit Set",
-    category: "Sets",
-    price: 999,
-    description: "Beautiful floral suit set available in rich maroon and purple colour options.",
-    material: "Rayon",
-    colors: [
-      {
-        name: "Maroon",
-        images: [
-          "images/maroonset-3.0.jpg",
-          "images/maroonset-3.jpg",
-          "images/maroonset-3.1.jpg",
-          "images/maroonset-3.2.jpg",
-          "images/maroonset-3.3.jpg"
-        ]
-      },
-      {
-        name: "Purple",
-        images: [
-          "images/purpleset-4.0.jpg",
-          "images/purpleset-4.jpg",
-          "images/purpleset-4.1.jpg",
-          "images/purpleset-4.2.jpg",
-          "images/purpleset-4.3.jpg"
-        ]
-      }
-    ]
-  },
-
-
-  /* ---------------- OTHER SETS ---------------- */
-
-  {
-    id: "set-1",
-    name: "Elegant Olive Beige Floral Suit Set",
-    category: "Sets",
-    price: 1100,
-    description: "Elegant olive beige floral suit set with a premium traditional appearance.",
-    material: "Jamdani",
-    colors: [
-      {
-        name: "Olive Beige",
-        images: [
-          "images/set-1.0.jpg",
-          "images/set-1.jpg",
-          "images/set-1.1.jpg",
-          "images/set-1.2.jpg",
-          "images/set-1.3.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "set-2",
-    name: "Elegant Blue Grey Floral Peacock Suit Set",
-    category: "Sets",
-    price: 1100,
-    description: "Beautiful blue grey floral peacock suit set with an elegant traditional feel.",
-    material: "Jamdani",
-    colors: [
-      {
-        name: "Blue Grey",
-        images: [
-          "images/set-2.0.jpg",
-          "images/set-2.jpg",
-          "images/set-2.1.jpg",
-          "images/set-2.2.jpg",
-          "images/set-2.3.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "set-5",
-    name: "Elegant Maroon Floral Suit Set",
-    category: "Sets",
-    price: 999,
-    description: "Elegant maroon floral suit set with a rich and graceful appearance.",
-    material: "Rayon",
-    colors: [
-      {
-        name: "Maroon",
-        images: [
-          "images/set-5.0.jpg",
-          "images/set-5.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "set-6",
-    name: "Elegant Rani Pink Floral Suit Set",
-    category: "Sets",
-    price: 699,
-    description: "Beautiful rani pink floral suit set for a bright and feminine look.",
-    material: "Rayon",
-    colors: [
-      {
-        name: "Rani Pink",
-        images: [
-          "images/set-6.0.jpg",
-          "images/set-6.jpg"
-        ]
-      }
-    ]
-  },
-
-  {
-    id: "set-7",
-    name: "Elegant Mauve Floral Suit Set",
-    category: "Sets",
-    price: 899,
-    description: "Soft mauve floral suit set designed for effortless elegance.",
-    material: "Rayon",
-    colors: [
-      {
-        name: "Mauve",
-        images: [
-          "images/set-7.0.jpg",
-          "images/set-7.jpg",
-          "images/set-7.1.jpg",
-          "images/set-7.2.jpg",
-          "images/set-7.3.jpg"
-        ]
-      }
-    ]
-  }
-
-];
+const products = [];
 
 
 /* =========================================================
@@ -429,6 +86,7 @@ function saveWishlist() {
 }
 
 
+
 async function loadStoreProducts() {
   try {
     const { data, error } = await supabaseClient
@@ -437,14 +95,16 @@ async function loadStoreProducts() {
         id,
         name,
         price,
+        description,
+        material,
         active,
         categories(name),
         product_variants(
-  id,
-  color_name,
-  active,
-  variant_sizes(size),
-  product_images(
+          id,
+          color_name,
+          active,
+          variant_sizes(size),
+          product_images(
             image_url,
             sort_order,
             is_primary
@@ -462,54 +122,64 @@ async function loadStoreProducts() {
     if (!Array.isArray(data)) return;
 
     data.forEach((item) => {
-      const alreadyExists = products.some(
-        (p) => p.name.trim().toLowerCase() ===
-               String(item.name || "").trim().toLowerCase()
-      );
-
-      if (alreadyExists) return;
-
       const colors = (item.product_variants || [])
-        .filter((variant) => variant.active !== false)
-        .map((variant) => {
+        .filter(variant => variant.active !== false)
+        .map(variant => {
           const images = (variant.product_images || [])
-            .filter((img) => img.image_url)
+            .filter(img => img.image_url)
             .sort((a, b) => {
               if (a.is_primary !== b.is_primary) {
                 return a.is_primary ? -1 : 1;
               }
               return (a.sort_order ?? 0) - (b.sort_order ?? 0);
             })
-            .map((img) => img.image_url);
+            .map(img => img.image_url);
 
-         return {
-  name: variant.color_name || "Default",
-  images,
-  sizes: (variant.variant_sizes || []).map(item => item.size)
-};
+          return {
+            name: variant.color_name || "Default",
+            images,
+            sizes: (variant.variant_sizes || []).map(s => s.size)
+          };
         })
-        .filter((color) => color.images.length > 0);
+        .filter(color => color.images.length > 0);
 
       if (!colors.length) return;
 
-      products.push({
-        id: `db-product-${item.id}`,
+      const updatedProduct = {
         name: item.name,
         category: item.categories?.name || "Sets",
         price: Number(item.price),
-        description: "",
-        material: "",
+        description: item.description || "",
+        material: item.material || "",
         colors
-      });
+      };
+
+      const existingIndex = products.findIndex(
+        p => p.name.trim().toLowerCase() ===
+             String(item.name || "").trim().toLowerCase()
+      );
+
+      if (existingIndex !== -1) {
+        products[existingIndex] = {
+          ...products[existingIndex],
+          ...updatedProduct
+        };
+      } else {
+        products.push({
+          id: `db-product-${item.id}`,
+          ...updatedProduct
+        });
+      }
     });
 
     renderProducts();
-   openSharedProduct();
+    openSharedProduct();
 
   } catch (err) {
     console.error("Store products error:", err);
   }
 }
+
 
 function openSharedProduct() {
   const params = new URLSearchParams(window.location.search);
