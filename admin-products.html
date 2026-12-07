@@ -678,6 +678,7 @@ async function loadCategories() {
 }
 
 
+
 function addColor() {
 
   const colorList = document.getElementById("colorList");
@@ -693,6 +694,13 @@ function addColor() {
       class="color-name"
     >
 
+    <input
+      type="color"
+      class="color-picker"
+      value="#D4A72C"
+      title="Choose color"
+    >
+
     <button
       type="button"
       class="remove-color"
@@ -705,17 +713,16 @@ function addColor() {
   const colorInput = colorRow.querySelector(".color-name");
 
   colorInput.addEventListener("keydown", function(event) {
-
     if (event.key === "Enter") {
       event.preventDefault();
       colorInput.blur();
     }
-
   });
 
   colorList.appendChild(colorRow);
   colorInput.focus();
 }
+
 async function saveProduct() {
 
   const name = document.getElementById("productName").value.trim();
@@ -772,27 +779,32 @@ async function saveProduct() {
 
     product = data;
 
-    const colorInputs = document.querySelectorAll(".color-name");
+    
+const colorRows = document.querySelectorAll(".color-row");
 
-    for (const input of colorInputs) {
-      const colorName = input.value.trim();
-      if (!colorName) continue;
+for (const row of colorRows) {
 
-      const { error: variantError } = await supabaseClient
-        .from("product_variants")
-        .insert({
-          product_id: product.id,
-          color_name: colorName,
-          color_code: null,
-          active: true
-        });
+  const colorName = row.querySelector(".color-name").value.trim();
+  const colorCode = row.querySelector(".color-picker").value;
 
-      if (variantError) {
-        console.error("Color save error:", variantError);
-        alert("Product saved, but color could not be saved.");
-        return;
-      }
-    }
+  if (!colorName) continue;
+
+  const { error: variantError } = await supabaseClient
+    .from("product_variants")
+    .insert({
+      product_id: product.id,
+      color_name: colorName,
+      color_code: colorCode,
+      active: true
+    });
+
+  if (variantError) {
+    console.error("Color save error:", variantError);
+    alert("Product saved, but color could not be saved.");
+    return;
+  }
+}
+
   }
 
   alert(editingProductId !== null

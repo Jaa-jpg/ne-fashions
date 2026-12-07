@@ -361,44 +361,84 @@ function renderProductDetail() {
 }
 
 
-
 /* =========================================================
    COLOR CIRCLES
 ========================================================= */
+
 
 function getColorValue(colorName) {
 
   const colors = {
     "Red": "#FF0000",
     "Dark Red": "#8B0000",
-    "Purple": "#8E4585",
-    "Orange": "#E87532",
-    "Blue": "#3F6FA8",
-    "Mustard": "#D4A72C",
-    "White": "#FFFFFF",
-    "Grey Blue": "#71859A",
-    "Yellow": "#E6C229",
-    "Navy Blue": "#243B64",
-    "Maroon": "#7A263A",
-    "Olive Beige": "#9B916B",
-    "Blue Grey": "#71808C",
-    "Rani Pink": "#D94F83",
-    "Mauve": "#A77B8E",
-    "Grey": "#808080",
-    "Black": "#000000",
-    "Green": "#008000",
+    "Wine": "#722F37",
+    "Burgundy": "#800020",
+    "Maroon": "#800000",
     "Pink": "#FFC0CB",
+    "Light Pink": "#FFB6C1",
+    "Baby Pink": "#F4C2C2",
+    "Rani Pink": "#D94F83",
+    "Hot Pink": "#FF69B4",
+    "Rose Pink": "#F7A8B8",
+    "Peach": "#FFCBA4",
+    "Coral": "#FF7F50",
+    "Orange": "#E87532",
+    "Rust": "#B7410E",
+    "Mustard": "#D4A72C",
+    "Yellow": "#E6C229",
+    "Lemon Yellow": "#FFF44F",
+    "Purple": "#8E4585",
+    "Dark Purple": "#512E5F",
+    "Lavender": "#B57EDC",
+    "Lilac": "#C8A2C8",
+    "Mauve": "#A77B8E",
+    "Violet": "#8F00FF",
+    "Blue": "#3F6FA8",
+    "Light Blue": "#ADD8E6",
+    "Sky Blue": "#87CEEB",
+    "Royal Blue": "#4169E1",
+    "Navy Blue": "#243B64",
+    "Dark Blue": "#00008B",
+    "Grey Blue": "#71859A",
+    "Blue Grey": "#71808C",
+    "Teal": "#008080",
+    "Turquoise": "#40E0D0",
+    "Green": "#008000",
+    "Dark Green": "#006400",
+    "Olive": "#808000",
+    "Olive Beige": "#9B916B",
+    "Mint Green": "#98FF98",
+    "Sage Green": "#9CAF88",
+    "Mehendi Green": "#6B7B3E",
+    "Lime Green": "#32CD32",
     "Brown": "#8B4513",
-    "Cream": "#FFFDD0"
+    "Dark Brown": "#654321",
+    "Chocolate": "#7B3F00",
+    "Coffee": "#6F4E37",
+    "Beige": "#F5F5DC",
+    "Cream": "#FFFDD0",
+    "Ivory": "#FFFFF0",
+    "White": "#FFFFFF",
+    "Off White": "#FAF9F6",
+    "Grey": "#808080",
+    "Light Grey": "#D3D3D3",
+    "Dark Grey": "#555555",
+    "Charcoal": "#36454F",
+    "Black": "#000000",
+    "Gold": "#D4AF37",
+    "Silver": "#C0C0C0"
   };
 
- const key = String(colorName || "").trim();
-const normalizedKey =
-  Object.keys(colors).find(
-    name => name.toLowerCase() === key.toLowerCase()
+  const key = String(colorName || "").trim().toLowerCase();
+
+  const matchedName = Object.keys(colors).find(
+    name => name.toLowerCase() === key
   );
 
-return colors[normalizedKey] || "#CCCCCC";
+  if (matchedName) return colors[matchedName];
+
+  // Unknown color name ki grey kakunda neutral fallback
+  return "#E8DCC8";
 }
 
 /* =========================================================
