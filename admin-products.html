@@ -395,7 +395,7 @@
 
   <div class="form-box" id="productForm">
 
-    <h3>Add New Product</h3>
+   <h3 id="productFormTitle">Add New Product</h3>
 
     <div class="form-grid">
 
@@ -511,7 +511,6 @@
 
   </div>
   
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const SUPABASE_URL = "https://rcablyesxkzvxzolwvyz.supabase.co";
   const SUPABASE_KEY = "sb_publishable_7WueOf83yr4MDgHOz506iA_wGZ3uzcB";
@@ -521,9 +520,23 @@
     SUPABASE_KEY
   );
 
+let editingProductId = null;
+
   function showProductForm() {
-    document.getElementById("productForm").classList.add("show");
-  }
+  editingProductId = null;
+
+  document.getElementById("productFormTitle").textContent =
+    "Add New Product";
+
+  document.getElementById("productName").value = "";
+  document.getElementById("productCategory").value = "";
+  document.getElementById("productPrice").value = "";
+  document.getElementById("productMaterial").value = "";
+  document.getElementById("productDescription").value = "";
+  document.getElementById("colorList").innerHTML = "";
+
+  document.getElementById("productForm").classList.add("show");
+}
 
   function hideProductForm() {
     document.getElementById("productForm").classList.remove("show");
@@ -573,7 +586,7 @@
         </td>
 
         <td>
-          <button class="action-btn">Edit</button>
+          <button class="action-btn" onclick="editProduct(${product.id})">Edit</button>
           <button class="action-btn">Delete</button>
         </td>
       `;
@@ -583,7 +596,46 @@
     });
   }
 
-  
+  async function editProduct(id) {
+  const { data: product, error } = await supabaseClient
+    .from("products")
+    .select("*")
+    .eq("id", id)
+    .single();
+
+  if (error) {
+    console.error("Edit product error:", error);
+    alert("Could not load product.");
+    return;
+  }
+
+  // Make sure categories are loaded first
+  await loadCategories();
+
+  editingProductId = id;
+
+  document.getElementById("productFormTitle").textContent =
+    "Edit Product";
+
+  document.getElementById("productName").value = product.name || "";
+  document.getElementById("productCategory").value =
+    String(product.category_id || "");
+  document.getElementById("productPrice").value = product.price ?? "";
+  document.getElementById("productMaterial").value =
+    product.material || "";
+  document.getElementById("productDescription").value =
+    product.description || "";
+
+  document.getElementById("colorList").innerHTML = "";
+
+  document.getElementById("productForm").classList.add("show");
+
+  document.getElementById("productForm").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
 async function loadCategories() {
   const allowedCategories = [
     "Kurtis",
@@ -677,49 +729,78 @@ async function saveProduct() {
     return;
   }
 
-  const { data: product, error: productError } = await supabaseClient
-    .from("products")
-    .insert({
-      name: name,
-      category_id: Number(categoryId),
-      price: Number(price),
-      material: material,
-      description: description
-    })
-    .select()
-    .single();
+  const productData = {
+    name,
+    category_id: Number(categoryId),
+    price: Number(price),
+    material,
+    description
+  };
 
-  if (productError) {
-    console.error("Product save error:", productError);
-    alert("Product could not be saved.");
-    return;
-  }
+  let product;
 
-  const colorInputs = document.querySelectorAll(".color-name");
+  if (editingProductId !== null) {
 
-  for (const input of colorInputs) {
+    const { data, error } = await supabaseClient
+      .from("products")
+      .update(productData)
+      .eq("id", editingProductId)
+      .select()
+      .single();
 
-    const colorName = input.value.trim();
-
-    if (!colorName) continue;
-
-    const { error: variantError } = await supabaseClient
-      .from("product_variants")
-      .insert({
-        product_id: product.id,
-        color_name: colorName,
-        color_code: null,
-        active: true
-      });
-
-    if (variantError) {
-      console.error("Color save error:", variantError);
-      alert("Product saved, but color could not be saved.");
+    if (error) {
+      console.error("Product update error:", error);
+      alert("Product could not be updated.");
       return;
+    }
+
+    product = data;
+
+  } else {
+
+    const { data, error } = await supabaseClient
+      .from("products")
+      .insert(productData)
+      .select()
+      .single();
+
+    if (error) {
+      console.error("Product save error:", error);
+      alert("Product could not be saved.");
+      return;
+    }
+
+    product = data;
+
+    const colorInputs = document.querySelectorAll(".color-name");
+
+    for (const input of colorInputs) {
+      const colorName = input.value.trim();
+      if (!colorName) continue;
+
+      const { error: variantError } = await supabaseClient
+        .from("product_variants")
+        .insert({
+          product_id: product.id,
+          color_name: colorName,
+          color_code: null,
+          active: true
+        });
+
+      if (variantError) {
+        console.error("Color save error:", variantError);
+        alert("Product saved, but color could not be saved.");
+        return;
+      }
     }
   }
 
-  alert("Product saved successfully!");
+  alert(editingProductId !== null
+    ? "Product updated successfully!"
+    : "Product saved successfully!"
+  );
+
+  editingProductId = null;
 
   document.getElementById("productName").value = "";
   document.getElementById("productCategory").value = "";
