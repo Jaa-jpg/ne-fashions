@@ -1430,7 +1430,7 @@ function removeCartItem(index) {
 ========================================================= */
 
 let checkoutCustomer = null;
-const SHIPPING_FEE = 100;
+const SHIPPING_FEE = 150;
 let appliedCoupon = null;
 
 function getCheckoutSubtotal() {
