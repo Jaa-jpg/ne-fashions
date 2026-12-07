@@ -482,7 +482,7 @@ function renderColorOptions() {
     >
       <span
         class="color-circle"
-        style="background-color: ${getColorValue(color.name)};"
+       style="background-color: ${color.color_code || getColorValue(color.name)};"
       ></span>
     </button>
   `).join("");
