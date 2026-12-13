@@ -1384,7 +1384,7 @@ return;
   0
 );
 
-const shipping = subtotal > 0 ? SHIPPING_FEE : 0;
+const shipping = getShippingFee(subtotal);
 const total = subtotal + shipping;
 
 document.getElementById("cartSubtotal").textContent =
@@ -1471,6 +1471,67 @@ function removeCartItem(index) {
 
 let checkoutCustomer = null;
 const SHIPPING_FEE = 150;
+/* =========================================================
+   DYNAMIC SHIPPING SETTINGS
+========================================================= */
+
+let freeShippingEnabled = false;
+let shippingOccasion = "Special Offer";
+
+function getShippingFee(subtotal) {
+  if (Number(subtotal) <= 0) return 0;
+
+  return freeShippingEnabled ? 0 : SHIPPING_FEE;
+}
+
+function updateAnnouncementBanner() {
+  const banner = document.getElementById("announcementBanner");
+
+  if (!banner) return;
+
+  if (freeShippingEnabled) {
+    const occasion = shippingOccasion.trim() || "Special Offer";
+
+    banner.textContent =
+      `✨ ${occasion.toUpperCase()} – FREE SHIPPING ACROSS INDIA`;
+
+    banner.style.display = "block";
+  } else {
+    banner.style.display = "none";
+  }
+}
+
+async function loadShippingSettings() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("shipping_settings")
+      .select("free_shipping_enabled, occasion")
+      .eq("id", 1)
+      .single();
+
+    if (error) throw error;
+
+    freeShippingEnabled = data.free_shipping_enabled === true;
+    shippingOccasion = data.occasion || "Special Offer";
+
+  } catch (error) {
+    console.error("Shipping settings could not be loaded:", error);
+  }
+
+  updateAnnouncementBanner();
+
+  // Refresh displayed totals using the latest setting.
+  if (typeof renderCart === "function") {
+    renderCart();
+  }
+
+  if (typeof updateCheckoutCouponTotal === "function") {
+    if (document.getElementById("checkoutOverlay")?.classList.contains("active")) {
+      updateCheckoutCouponTotal();
+    }
+  }
+}
+
 let appliedCoupon = null;
 
 function getCheckoutSubtotal() {
@@ -1509,7 +1570,7 @@ function calculateCouponDiscount(coupon, subtotal) {
 
 function updateCheckoutCouponTotal() {
   const subtotal = getCheckoutSubtotal();
-  const shipping = subtotal > 0 ? SHIPPING_FEE : 0;
+  const shipping = getShippingFee(subtotal);
 
   const discount = calculateCouponDiscount(
     appliedCoupon,
@@ -2182,7 +2243,10 @@ const subtotal = cart.reduce(
   0
 );
 
-const shippingFee = subtotal > 0 ? SHIPPING_FEE : 0;
+// Fetch the latest admin shipping setting before creating the order.
+await loadShippingSettings();
+
+const shippingFee = getShippingFee(subtotal);
 
 const discount = calculateCouponDiscount(
   appliedCoupon,
@@ -2267,18 +2331,18 @@ if (orderError) {
 }
 
 // Generate payment screenshot viewing URL
-if (order.payment_screenshot_url) {
+if (newOrder.payment_screenshot_url) {
   const { data: screenshotData, error: screenshotError } =
     await supabaseClient
       .storage
       .from("payment-screenshots")
-      .createSignedUrl(order.payment_screenshot_url, 3600);
+      .createSignedUrl(newOrder.payment_screenshot_url, 3600);
 
   if (screenshotError) {
     console.error("Payment screenshot URL error:", screenshotError);
   }
 
-  order.payment_screenshot_display_url =
+  newOrder.payment_screenshot_display_url =
     screenshotData?.signedUrl || "";
 }
 
@@ -2410,7 +2474,7 @@ if (orderItems.length > 0) {
     // 8. SHOW ORDER SUCCESS
     // --------------------------------------------------
 
-    showOrderSuccess(newOrder.order_number);
+    showOrderSuccess(newOrder.order_number, totalAmount);
 
   } catch (error) {
 
@@ -2747,7 +2811,11 @@ function openPolicy(type) {
     content.innerHTML = `
       <h2>Shipping Policy</h2>
       <h3>Shipping Fee</h3>
-      <p>A flat shipping fee of ₹100 is applicable to orders.</p>
+      <p>${
+  freeShippingEnabled
+    ? "Free shipping is available across India."
+    : "A flat shipping fee of ₹150 is applicable to orders."
+}</p>
       <h3>Order Processing</h3>
       <p>Orders are processed after payment confirmation.</p>
       <h3>Delivery</h3>
@@ -2819,7 +2887,7 @@ if (event.key === "Escape") {
    ORDER SUCCESS
 ===================================================== */
 
-function showOrderSuccess(orderNumber) {
+function showOrderSuccess(orderNumber, finalTotal) {
 
   if (!checkoutCustomer) {
     alert("Customer details are missing.");
@@ -2840,13 +2908,7 @@ function showOrderSuccess(orderNumber) {
   }
 
   
-const subtotal = cart.reduce(
-  (sum, item) =>
-    sum + Number(item.price) * Number(item.quantity),
-  0
-);
-
-const total = subtotal + SHIPPING_FEE;
+const total = Number(finalTotal);
 
 
   document.getElementById("successOrderNumber").textContent =
@@ -3155,6 +3217,7 @@ document.addEventListener("DOMContentLoaded", function () {
   updateWishlistCount();
 
   loadStoreProducts();
+  loadShippingSettings();
 });
 
 
