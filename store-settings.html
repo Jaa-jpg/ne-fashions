@@ -131,7 +131,12 @@
       font-family: inherit;
       background: white;
     }
-
+input[type="checkbox"] {
+  width: auto;
+  padding: 0;
+  margin: 0 8px 0 0;
+  accent-color: #111;
+}
     input:focus,
     textarea:focus {
       border-color: #888;
@@ -461,6 +466,56 @@
 
       </div>
 
+<!-- FREE SHIPPING CONTROL -->
+
+<div class="card">
+
+  <h2>Free Shipping Offer</h2>
+
+  <p class="card-description">
+    Enable free shipping across India or switch back to standard shipping.
+  </p>
+
+  <div class="form-grid">
+
+    <div class="form-group full">
+      <label>
+        <input
+          type="checkbox"
+          id="freeShippingEnabled"
+          style="width:auto; margin-right:8px;"
+        >
+        Enable Free Shipping
+      </label>
+      <div class="hint">
+        ON = Free shipping | OFF = ₹150 shipping
+      </div>
+    </div>
+
+    <div class="form-group full">
+      <label for="shippingOccasion">Offer Occasion</label>
+      <input
+        type="text"
+        id="shippingOccasion"
+        placeholder="Example: Christmas Sale"
+      >
+    </div>
+
+  </div>
+
+  <div class="save-area">
+    <div id="shippingMessage" class="message"></div>
+    <button
+      type="button"
+      class="save-btn"
+      id="saveShippingBtn"
+      onclick="saveShippingSettings()"
+    >
+      Save Shipping Offer
+    </button>
+  </div>
+
+</div>
 
       <!-- SAVE -->
 
@@ -751,6 +806,78 @@
     }
   }
 
+/* =====================================================
+   FREE SHIPPING SETTINGS
+===================================================== */
+
+async function loadShippingSettings() {
+
+  const { data, error } = await supabaseClient
+    .from("shipping_settings")
+    .select("*")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    console.error("Shipping settings error:", error);
+    return;
+  }
+
+  document.getElementById("freeShippingEnabled").checked =
+    data.free_shipping_enabled;
+
+  document.getElementById("shippingOccasion").value =
+    data.occasion || "";
+}
+
+
+async function saveShippingSettings() {
+
+  const btn = document.getElementById("saveShippingBtn");
+  const message = document.getElementById("shippingMessage");
+
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+
+  message.className = "message";
+  message.textContent = "";
+
+  const enabled =
+    document.getElementById("freeShippingEnabled").checked;
+
+  const occasion =
+    document.getElementById("shippingOccasion").value.trim();
+
+  try {
+
+    const { error } = await supabaseClient
+      .from("shipping_settings")
+      .update({
+        free_shipping_enabled: enabled,
+        occasion: occasion || "Special Offer",
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", 1);
+
+    if (error) throw error;
+
+    message.className = "message success";
+    message.textContent = enabled
+      ? "Free shipping enabled successfully!"
+      : "Free shipping disabled. Standard ₹150 shipping applies.";
+
+  } catch (error) {
+
+    message.className = "message error";
+    message.textContent = "Could not save: " + error.message;
+
+  } finally {
+
+    btn.disabled = false;
+    btn.textContent = "Save Shipping Offer";
+
+  }
+}
 
   /* =====================================================
      ESCAPE HTML
@@ -771,7 +898,8 @@
      INITIAL LOAD
   ===================================================== */
 
-  loadSettings();
+loadSettings();
+loadShippingSettings();
 
 </script>
 
