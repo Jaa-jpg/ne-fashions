@@ -67,17 +67,24 @@ a {
    ANNOUNCEMENT
    ========================================================= */
 
+
 .announcement {
-  height: 34px;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--black);
-  color: var(--white);
-  font-size: 10px;
-  letter-spacing: 1.5px;
+  text-align: center;
+  padding: 14px 15px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.5;
+  color: #ffffff;
+  background: #b3263e;
+  box-sizing: border-box;
   text-transform: uppercase;
 }
+
 
 /* =========================================================
    HEADER
